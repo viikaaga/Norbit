@@ -5,20 +5,44 @@ using System.Text;
 
 namespace Norbit.Tasks.LinqAnalytics
 {
+    /// <summary>
+    /// Категория товара.
+    /// </summary>
     public sealed class Category
     {
+        /// <summary>
+        /// Конструктор категории.
+        /// </summary>
+        /// <param name="id">ид категории.</param>
+        /// <param name="name">название.</param>
         public Category(int id, string name)
         {
             Id = id;
             Name = name;
         }
 
+        /// <summary>
+        /// Идентификатор категории.
+        /// </summary>
         public int Id { get; private set; }
+
+        /// <summary>
+        /// Название категории.
+        /// </summary>
         public string Name { get; private set; }
     }
 
+    /// <summary>
+    /// Поставщик товаров.
+    /// </summary>
     public sealed class Supplier
     {
+        /// <summary>
+        /// Конструктор поставщика.
+        /// </summary>
+        /// <param name="id">ид поставщика.</param>
+        /// <param name="name">название компании.</param>
+        /// <param name="rating">рейтинг.</param>
         public Supplier(int id, string name, decimal rating)
         {
             Id = id;
@@ -26,13 +50,38 @@ namespace Norbit.Tasks.LinqAnalytics
             Rating = rating;
         }
 
+        /// <summary>
+        /// Идентификатор поставщика.
+        /// </summary>
         public int Id { get; private set; }
+
+        /// <summary>
+        /// Название поставщика.
+        /// </summary>
         public string Name { get; private set; }
+
+        /// <summary>
+        /// Рейтинг поставщика.
+        /// </summary>
         public decimal Rating { get; private set; }
     }
 
+    /// <summary>
+    /// Товар в магазине.
+    /// </summary>
     public sealed class Product
     {
+        /// <summary>
+        /// Конструктор товара.
+        /// </summary>
+        /// <param name="id">ид товара.</param>
+        /// <param name="name">название.</param>
+        /// <param name="categoryId">ид категории.</param>
+        /// <param name="supplierId">ид поставщика.</param>
+        /// <param name="price">цена.</param>
+        /// <param name="stockQuantity">остаток на складе.</param>
+        /// <param name="isActive">активен ли товар.</param>
+        /// <param name="createdAt">дата добавления.</param>
         public Product(
             int id,
             string name,
@@ -53,18 +102,58 @@ namespace Norbit.Tasks.LinqAnalytics
             CreatedAt = createdAt;
         }
 
+        /// <summary>
+        /// Идентификатор товара.
+        /// </summary>
         public int Id { get; private set; }
+
+        /// <summary>
+        /// Название товара.
+        /// </summary>
         public string Name { get; private set; }
+
+        /// <summary>
+        /// Идентификатор категории.
+        /// </summary>
         public int CategoryId { get; private set; }
+
+        /// <summary>
+        /// Идентификатор поставщика (может быть null).
+        /// </summary>
         public int? SupplierId { get; private set; }
+
+        /// <summary>
+        /// Цена товара.
+        /// </summary>
         public decimal Price { get; private set; }
+
+        /// <summary>
+        /// Количество на складе.
+        /// </summary>
         public int StockQuantity { get; private set; }
+
+        /// <summary>
+        /// Доступен ли товар для продажи.
+        /// </summary>
         public bool IsActive { get; private set; }
+
+        /// <summary>
+        /// Дата создания карточки товара.
+        /// </summary>
         public DateTime CreatedAt { get; private set; }
     }
 
+    /// <summary>
+    /// Позиция в заказе.
+    /// </summary>
     public sealed class OrderItem
     {
+        /// <summary>
+        /// Конструктор позиции заказа.
+        /// </summary>
+        /// <param name="productId">ид товара.</param>
+        /// <param name="quantity">количество.</param>
+        /// <param name="unitPrice">цена за штуку.</param>
         public OrderItem(int productId, int quantity, decimal unitPrice)
         {
             ProductId = productId;
@@ -72,13 +161,34 @@ namespace Norbit.Tasks.LinqAnalytics
             UnitPrice = unitPrice;
         }
 
+        /// <summary>
+        /// Идентификатор товара.
+        /// </summary>
         public int ProductId { get; private set; }
+
+        /// <summary>
+        /// Количество купленных штук.
+        /// </summary>
         public int Quantity { get; private set; }
+
+        /// <summary>
+        /// Цена за одну штуку.
+        /// </summary>
         public decimal UnitPrice { get; private set; }
     }
 
+    /// <summary>
+    /// Заказ покупателя.
+    /// </summary>
     public sealed class Order
     {
+        /// <summary>
+        /// Конструктор заказа.
+        /// </summary>
+        /// <param name="id">номер заказа.</param>
+        /// <param name="customerId">ид покупателя.</param>
+        /// <param name="createdAt">дата заказа.</param>
+        /// <param name="items">список товаров в заказе.</param>
         public Order(int id, int customerId, DateTime createdAt, IReadOnlyList<OrderItem> items)
         {
             Id = id;
@@ -87,14 +197,35 @@ namespace Norbit.Tasks.LinqAnalytics
             Items = items;
         }
 
+        /// <summary>
+        /// Номер заказа.
+        /// </summary>
         public int Id { get; private set; }
+
+        /// <summary>
+        /// Идентификатор клиента.
+        /// </summary>
         public int CustomerId { get; private set; }
+
+        /// <summary>
+        /// Дата оформления заказа.
+        /// </summary>
         public DateTime CreatedAt { get; private set; }
+
+        /// <summary>
+        /// Позиции заказа.
+        /// </summary>
         public IReadOnlyList<OrderItem> Items { get; private set; }
     }
 
+    /// <summary>
+    /// Модель товара для вывода в каталоге.
+    /// </summary>
     public sealed class ProductCatalogItem
     {
+        /// <summary>
+        /// Конструктор элемента каталога.
+        /// </summary>
         public ProductCatalogItem(
             int id,
             string name,
@@ -115,18 +246,55 @@ namespace Norbit.Tasks.LinqAnalytics
             IsActive = isActive;
         }
 
+        /// <summary>
+        /// Ид товара.
+        /// </summary>
         public int Id { get; private set; }
+
+        /// <summary>
+        /// Название товара.
+        /// </summary>
         public string Name { get; private set; }
+
+        /// <summary>
+        /// Название категории.
+        /// </summary>
         public string CategoryName { get; private set; }
+
+        /// <summary>
+        /// Название поставщика.
+        /// </summary>
         public string SupplierName { get; private set; }
+
+        /// <summary>
+        /// Обычная цена.
+        /// </summary>
         public decimal Price { get; private set; }
+
+        /// <summary>
+        /// Цена с учетом НДС 20%.
+        /// </summary>
         public decimal PriceWithTax { get; private set; }
+
+        /// <summary>
+        /// Текстовый статус наличия.
+        /// </summary>
         public string StockStatus { get; private set; }
+
+        /// <summary>
+        /// Активен ли товар.
+        /// </summary>
         public bool IsActive { get; private set; }
     }
 
+    /// <summary>
+    /// Статистика по категории товаров.
+    /// </summary>
     public sealed class CategoryStockReport
     {
+        /// <summary>
+        /// Конструктор отчета по категории.
+        /// </summary>
         public CategoryStockReport(
             string categoryName,
             int productCount,
@@ -149,19 +317,60 @@ namespace Norbit.Tasks.LinqAnalytics
             MaxPrice = maxPrice;
         }
 
+        /// <summary>
+        /// Название категории.
+        /// </summary>
         public string CategoryName { get; private set; }
+
+        /// <summary>
+        /// Общее кол-во товаров в категории.
+        /// </summary>
         public int ProductCount { get; private set; }
+
+        /// <summary>
+        /// Кол-во активных товаров.
+        /// </summary>
         public int ActiveProductCount { get; private set; }
+
+        /// <summary>
+        /// Кол-во товаров в наличии.
+        /// </summary>
         public int InStockProductCount { get; private set; }
+
+        /// <summary>
+        /// Суммарный остаток в штуках.
+        /// </summary>
         public int TotalStockQuantity { get; private set; }
+
+        /// <summary>
+        /// Общая стоимость товаров на складе.
+        /// </summary>
         public decimal TotalStockValue { get; private set; }
+
+        /// <summary>
+        /// Средняя цена в категории.
+        /// </summary>
         public decimal? AveragePrice { get; private set; }
+
+        /// <summary>
+        /// Минимальная цена.
+        /// </summary>
         public decimal? MinPrice { get; private set; }
+
+        /// <summary>
+        /// Максимальная цена.
+        /// </summary>
         public decimal? MaxPrice { get; private set; }
     }
 
+    /// <summary>
+    /// Отчет по продажам конкретного товара.
+    /// </summary>
     public sealed class ProductSalesReport
     {
+        /// <summary>
+        /// Конструктор отчета по продажам товара.
+        /// </summary>
         public ProductSalesReport(
             int productId,
             string productName,
@@ -176,15 +385,40 @@ namespace Norbit.Tasks.LinqAnalytics
             Revenue = revenue;
         }
 
+        /// <summary>
+        /// Ид товара.
+        /// </summary>
         public int ProductId { get; private set; }
+
+        /// <summary>
+        /// Название товара.
+        /// </summary>
         public string ProductName { get; private set; }
+
+        /// <summary>
+        /// Сколько всего штук продано.
+        /// </summary>
         public int TotalQuantity { get; private set; }
+
+        /// <summary>
+        /// В скольких заказах был товар.
+        /// </summary>
         public int OrdersCount { get; private set; }
+
+        /// <summary>
+        /// Общая выручка по товару.
+        /// </summary>
         public decimal Revenue { get; private set; }
     }
 
+    /// <summary>
+    /// Общий отчет по всему магазину.
+    /// </summary>
     public sealed class StoreAnalyticsReport
     {
+        /// <summary>
+        /// Конструктор итогового отчета.
+        /// </summary>
         public StoreAnalyticsReport(
             int totalProducts,
             int activeProducts,
@@ -205,18 +439,56 @@ namespace Norbit.Tasks.LinqAnalytics
             TopSellingProducts = topSellingProducts;
         }
 
+        /// <summary>
+        /// Всего товаров в базе.
+        /// </summary>
         public int TotalProducts { get; private set; }
+
+        /// <summary>
+        /// Количество активных товаров.
+        /// </summary>
         public int ActiveProducts { get; private set; }
+
+        /// <summary>
+        /// Количество товаров с нулевым остатком.
+        /// </summary>
         public int OutOfStockProducts { get; private set; }
+
+        /// <summary>
+        /// Стоимость всех запасов.
+        /// </summary>
         public decimal TotalStockValue { get; private set; }
+
+        /// <summary>
+        /// Средняя цена активных товаров.
+        /// </summary>
         public decimal? AverageActiveProductPrice { get; private set; }
+
+        /// <summary>
+        /// Страница каталога после фильтрации.
+        /// </summary>
         public IReadOnlyList<ProductCatalogItem> CatalogPage { get; private set; }
+
+        /// <summary>
+        /// Статистика по категориям.
+        /// </summary>
         public IReadOnlyList<CategoryStockReport> Categories { get; private set; }
+
+        /// <summary>
+        /// Топ продаваемых товаров.
+        /// </summary>
         public IReadOnlyList<ProductSalesReport> TopSellingProducts { get; private set; }
     }
 
+    /// <summary>
+    /// Класс с тестовыми наборами данных.
+    /// </summary>
     public static class TestDataFactory
     {
+        /// <summary>
+        /// Возвращает список категорий.
+        /// </summary>
+        /// <returns>список категорий.</returns>
         public static List<Category> GetCategories()
         {
             return new List<Category>
@@ -225,10 +497,14 @@ namespace Norbit.Tasks.LinqAnalytics
                 new Category(2, "Периферия"),
                 new Category(3, "Комплектующие"),
                 new Category(4, "Сеть"),
-                new Category(5, "Прочее") // пустая категория
+                new Category(5, "Прочее")
             };
         }
 
+        /// <summary>
+        /// Возвращает список поставщиков.
+        /// </summary>
+        /// <returns>список поставщиков.</returns>
         public static List<Supplier> GetSuppliers()
         {
             return new List<Supplier>
@@ -237,10 +513,14 @@ namespace Norbit.Tasks.LinqAnalytics
                 new Supplier(2, "ОптКомп", 4.6m),
                 new Supplier(3, "Дистрибьютор Плюс", 4.8m),
                 new Supplier(4, "СмартТрейд", 4.3m),
-                new Supplier(5, "Новый поставщик", 4.0m) // поставщик без товаров
+                new Supplier(5, "Новый поставщик", 4.0m)
             };
         }
 
+        /// <summary>
+        /// Возвращает тестовый список товаров.
+        /// </summary>
+        /// <returns>список товаров.</returns>
         public static List<Product> GetProducts()
         {
             DateTime date = new DateTime(2026, 1, 15);
@@ -274,6 +554,10 @@ namespace Norbit.Tasks.LinqAnalytics
             };
         }
 
+        /// <summary>
+        /// Возвращает тестовый список заказов.
+        /// </summary>
+        /// <returns>список заказов.</returns>
         public static List<Order> GetOrders()
         {
             DateTime date = new DateTime(2026, 2, 1);
@@ -331,8 +615,25 @@ namespace Norbit.Tasks.LinqAnalytics
         }
     }
 
+    /// <summary>
+    /// Сервис для расчета аналитики по магазину.
+    /// </summary>
     public static class StoreAnalyticsService
     {
+        /// <summary>
+        /// Собирает полный отчет по каталогу, категориям и продажам.
+        /// </summary>
+        /// <param name="categories">категории.</param>
+        /// <param name="suppliers">поставщики.</param>
+        /// <param name="products">товары.</param>
+        /// <param name="orders">заказы.</param>
+        /// <param name="minPrice">минимальная цена.</param>
+        /// <param name="maxPrice">максимальная цена.</param>
+        /// <param name="categoryId">фильтр по категории.</param>
+        /// <param name="searchText">поисковая строка.</param>
+        /// <param name="pageNumber">номер страницы.</param>
+        /// <param name="pageSize">размер страницы.</param>
+        /// <returns>сводный отчет.</returns>
         public static StoreAnalyticsReport BuildReport(
             IEnumerable<Category> categories,
             IEnumerable<Supplier> suppliers,
@@ -420,9 +721,9 @@ namespace Norbit.Tasks.LinqAnalytics
                     GetStockStatus(product.StockQuantity),
                     product.IsActive);
 
-            // OrderBy нужен перед Skip/Take, чтобы порядок элементов на страницах был предсказуемым.
-            // ThenBy по Id дает стабильную сортировку, если у товаров совпали и цена, и название.
-            // ToList() вызывается только в конце, чтобы не сохранять в память лишние элементы до пагинации.
+            // OrderBy нужен перед Skip и Take, чтобы порядок товаров на страницах не прыгал.
+            // ThenBy по Id задает точный порядок, если у товаров одинаковая цена и название.
+            // Вызов ToList() до фильтрации и пагинации создал бы лишний список со всеми товарами в памяти.
             List<ProductCatalogItem> catalogPage = catalogQuery
                 .OrderBy(item => item.Price)
                 .ThenBy(item => item.Name)
@@ -453,9 +754,9 @@ namespace Norbit.Tasks.LinqAnalytics
                 .OrderBy(r => r.CategoryName)
                 .ToList();
 
-            // SelectMany разворачивает списки позиций из всех заказов в одну общую последовательность.
-            // Distinct нужен, чтобы один заказ не посчитался дважды, если товар в нем продублирован.
-            // Обычный Join отсекает товары без продаж (например, кабель с Id=21), так как их нет в заказах.
+            // SelectMany нужен вместо Select, чтобы собрать все позиции из разных заказов в один общий список.
+            // Distinct убирает дубли номеров заказов, если один товар добавили в заказ несколькими строками.
+            // Товар без продаж не попадет в топ, потому что обычный Join соединяет только совпадающие записи.
             var orderLines = orders.SelectMany(
                 order => order.Items,
                 (order, item) => new
@@ -515,6 +816,11 @@ namespace Norbit.Tasks.LinqAnalytics
                 topSales);
         }
 
+        /// <summary>
+        /// Возвращает статус наличия по остатку.
+        /// </summary>
+        /// <param name="stockQuantity">остаток на складе.</param>
+        /// <returns>строка со статусом.</returns>
         private static string GetStockStatus(int stockQuantity)
         {
             if (stockQuantity == 0) return "Нет в наличии";
@@ -523,8 +829,14 @@ namespace Norbit.Tasks.LinqAnalytics
         }
     }
 
+    /// <summary>
+    /// Точка входа в программу.
+    /// </summary>
     public class Program
     {
+        /// <summary>
+        /// Запуск формирования отчета и вывод результатов.
+        /// </summary>
         public static void Main()
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -615,8 +927,8 @@ namespace Norbit.Tasks.LinqAnalytics
             Console.WriteLine(string.Format("\nВ снимке ToList: {0}, в отложенном запросе после добавления: {1}",
                 snapshot.Count, deferred.Count()));
 
-            // AsQueryable на списке в памяти не создает SQL-запрос, всё так же выполняется в памяти.
-            // AsEnumerable переводит выполнение оставшейся части запроса на сторону приложения.
+            // AsQueryable на обычном списке не отправляет SQL-запрос в БД, а все так же считает в памяти.
+            // AsEnumerable переключает дальнейшую обработку запроса на сторону приложения (LINQ to Objects).
             IQueryable<Product> queryable = temp.AsQueryable().Where(p => p.IsActive);
             IEnumerable<Product> enumerable = queryable.AsEnumerable().Where(p => p.StockQuantity > 0);
             Console.WriteLine("Активных в наличии: " + enumerable.Count());
