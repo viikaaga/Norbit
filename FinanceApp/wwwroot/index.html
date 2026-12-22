@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FinanceApp — Личные финансы</title>
+    <!-- подключаем Bootstrap для оформления страницы -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- подключаем Vue, с помощью него работает интерфейс -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        /* основные настройки страницы */
+        body {
+            background: #f5f6f8;
+            color: #252a34;
+            font-family: Arial, sans-serif;
+        }
+        /* оформление бокового меню */
+        .sidebar {
+            width: 235px;
+            min-height: 100vh;
+            background: white;
+            border-right: 1px solid #e8e8e8;
+            position: fixed;
+            padding: 25px 16px;
+        }
+        /* название приложения в меню */
+        .brand {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+        /* ссылки для перехода между разделами */
+        .nav-link {
+            color: #626976;
+            padding: 12px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        /* меняем цвет ссылки при наведении и выборе */
+        .nav-link:hover, .nav-link.active {
+            background: #edf1ff;
+            color: #405bd5;
+        }
+        /* основная часть сайта с учетом ширины меню */
+        .main {
+            margin-left: 235px;
+            padding: 35px;
+        }
+        /* заголовки разделов */
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+        /* дополнительный текст */
+        .muted {
+            color: #89909c;
+        }
+        /* общий вид карточек */
+        .card {
+            border: 1px solid #ebedf0;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.025);
+        }
+        /* числа на главной странице */
+        .stat-value {
+            font-size: 27px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+        /* оформление полей ввода и списков */
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        /* общий вид кнопок */
+        .btn {
+            border-radius: 8px;
+            padding: 9px 16px;
+        }
+        /* основная синяя кнопка */
+        .btn-primary {
+            background: #405bd5;
+            border-color: #405bd5;
+        }
+        .btn-primary:hover {
+            background: #3049b5;
+        }
+        /* оформление заголовков таблиц */
+        .table th {
+            color: #858c98;
+            font-weight: 500;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        /* выравниваем содержимое таблиц */
+        .table td {
+            vertical-align: middle;
+        }
+        /* общий вид отметок активности */
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        /* цвет активного статуса */
+        .status.active {
+            background: #e5f5eb;
+            color: #24844b;
+        }
+        /* цвет неактивного статуса */
+        .status.inactive {
+            background: #f0f0f0;
+            color: #777;
+        }
+        /* сообщение, если список пустой */
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #9299a4;
+        }
+        /* внутренние отступы карточек разделов */
+        .section-card {
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+        /* кнопки изменения и удаления записей */
+        .action-btn {
+            border: none;
+            background: none;
+            color: #405bd5;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        .action-btn.delete {
+            color: #d9534f;
+        }
+        /* цвета дневного отчета в зависимости от суммы */
+        .report-green { background: #e5f5eb; color: #24844b; }
+        .report-yellow { background: #fff4d8; color: #9b7115; }
+        .report-red { background: #fde8e7; color: #bd4540; }
+        /* настройки отображения на телефонах и небольших экранах */
+        @media(max-width: 768px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!-- боковое меню для перехода между страницами -->
+    <aside class="sidebar">
+        <div class="brand">◈ FinanceApp</div>
+        <div class="nav flex-column">
+            <!-- переход на главную страницу -->
+            <a class="nav-link" :class="{active: page === 'home'}"
+               @click="page = 'home'">⌂ &nbsp; Главная</a>
+            <!-- переход к категориям -->
+            <a class="nav-link" :class="{active: page === 'categories'}"
+               @click="page = 'categories'">▦ &nbsp; Категории</a>
+            <!-- переход к статьям расходов -->
+            <a class="nav-link" :class="{active: page === 'items'}"
+               @click="page = 'items'">▤ &nbsp; Статьи расходов</a>
+            <!-- переход к транзакциям -->
+            <a class="nav-link" :class="{active: page === 'transactions'}"
+               @click="page = 'transactions'">₽ &nbsp; Транзакции</a>
+        </div>
+        <div class="mt-5 small muted">
+            Система учёта личных финансов
+        </div>
+    </aside>
+    <!-- основная область, в которой отображаются выбранные разделы -->
+    <main class="main">
+        <!-- выводим сообщения об успешных действиях и ошибках -->
+        <div v-if="message"
+             class="alert"
+             :class="messageType === 'success' ? 'alert-success' : 'alert-danger'">
+            {{ message }}
+            <button class="btn-close float-end" @click="message = ''"></button>
+        </div>
+        <!-- главная страница -->
+        <section v-if="page === 'home'">
+            <div class="page-title">Главная</div>
+            <p class="muted mb-4">Общая информация о ваших финансах</p>
+            <!-- показываем количество категорий, статей и транзакций -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card p-4">
+                        <div class="muted">Всего категорий</div>
+                        <div class="stat-value">{{ categories.length }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-4">
+                        <div class="muted">Статей расходов</div>
+                        <div class="stat-value">{{ items.length }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-4">
+                        <div class="muted">Всего транзакций</div>
+                        <div class="stat-value">{{ transactions.length }}</div>
+                    </div>
+                </div>
+            </div>
+            <!-- выводим общую сумму всех расходов -->
+            <div class="card section-card mb-4">
+                <h5 class="mb-3">Расходы за всё время</h5>
+                <div class="stat-value">
+                    {{ money(totalExpenses) }}
+                </div>
+            </div>
+            <!-- показываем последние добавленные операции -->
+            <div class="card section-card">
+                <h5 class="mb-3">Последние операции</h5>
+                <div v-if="transactions.length === 0" class="empty">
+                    Операций пока нет
+                </div>
+                <div class="table-responsive" v-else>
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Категория</th>
+                            <th>Статья</th>
+                            <th>Сумма</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="tx in transactions.slice(0, 5)" :key="tx.id">
+                            <td>{{ formatDate(tx.date) }}</td>
+                            <td>{{ tx.categoryName }}</td>
+                            <td>{{ tx.expenseItemName }}</td>
+                            <td><strong>{{ money(tx.amount) }}</strong></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <!-- раздел категорий -->
+        <section v-if="page === 'categories'">
+            <div class="page-title">Категории</div>
+            <p class="muted mb-4">Управление категориями и месячными бюджетами</p>
+            <!-- форма для добавления новой категории или изменения существующей -->
+            <div class="card section-card">
+                <h5 class="mb-3">
+                    {{ categoryForm.id ? 'Редактирование категории' : 'Добавить категорию' }}
+                </h5>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Название категории</label>
+                        <input class="form-control" v-model="categoryForm.name"
+                               placeholder="Например, Продукты">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Месячный бюджет (руб.)</label>
+                        <input type="number" min="0" class="form-control"
+                               v-model.number="categoryForm.monthlyBudget">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Статус</label>
+                        <select class="form-select" v-model="categoryForm.isActive">
+                            <option :value="true">Активна</option>
+                            <option :value="false">Неактивна</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button class="btn btn-primary w-100" @click="saveCategory">
+                            {{ categoryForm.id ? 'Сохранить' : 'Добавить' }}
+                        </button>
+                        <button v-if="categoryForm.id" class="btn btn-light"
+                                @click="resetCategory">×</button>
+                    </div>
+                </div>
+            </div>
+            <!-- таблица со всеми созданными категориями -->
+            <div class="card section-card">
+                <h5 class="mb-3">Список категорий</h5>
+                <div v-if="categories.length === 0" class="empty">
+                    Категории пока не добавлены
+                </div>
+                <div class="table-responsive" v-else>
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Месячный бюджет</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="c in categories" :key="c.id">
+                            <td><strong>{{ c.name }}</strong></td>
+                            <td>{{ money(c.monthlyBudget) }}</td>
+                            <td>
+                                <span class="status" :class="c.isActive ? 'active' : 'inactive'">
+                                    {{ c.isActive ? 'Активна' : 'Неактивна' }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="action-btn" @click="editCategory(c)">Изменить</button>
+                                <button class="action-btn delete" @click="deleteCategory(c.id)">Удалить</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <!-- раздел статей расходов -->
+        <section v-if="page === 'items'">
+            <div class="page-title">Статьи расходов</div>
+            <p class="muted mb-4">Создание статей и привязка к категориям</p>
+            <!-- форма добавления и редактирования статьи расходов -->
+            <div class="card section-card">
+                <h5 class="mb-3">
+                    {{ itemForm.id ? 'Редактирование статьи' : 'Добавить статью расходов' }}
+                </h5>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Название статьи</label>
+                        <input class="form-control" v-model="itemForm.name"
+                               placeholder="Например, Супермаркет">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Категория</label>
+                        <select class="form-select" v-model.number="itemForm.categoryId">
+                            <option :value="null" disabled>Выберите категорию</option>
+                            <option v-for="c in activeCategories" :key="c.id" :value="c.id">
+                                {{ c.name }}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Статус</label>
+                        <select class="form-select" v-model="itemForm.isActive">
+                            <option :value="true">Активна</option>
+                            <option :value="false">Неактивна</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-primary w-100" @click="saveItem">
+                            {{ itemForm.id ? 'Сохранить' : 'Добавить' }}
+                        </button>
+                        <button v-if="itemForm.id" class="btn btn-light"
+                                @click="resetItem">×</button>
+                    </div>
+                </div>
+            </div>
+            <!-- выводим список статей с названиями их категорий -->
+            <div class="card section-card">
+                <h5 class="mb-3">Список статей</h5>
+                <div v-if="items.length === 0" class="empty">
+                    Статьи расходов пока не добавлены
+                </div>
+                <div class="table-responsive" v-else>
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="i in items" :key="i.id">
+                            <td><strong>{{ i.name }}</strong></td>
+                            <td>{{ i.categoryName }}</td>
+                            <td>
+                                <span class="status" :class="i.isActive ? 'active' : 'inactive'">
+                                    {{ i.isActive ? 'Активна' : 'Неактивна' }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="action-btn" @click="editItem(i)">Изменить</button>
+                                <button class="action-btn delete" @click="deleteItem(i.id)">Удалить</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <!-- раздел транзакций -->
+        <section v-if="page === 'transactions'">
+            <div class="page-title">Транзакции</div>
+            <p class="muted mb-4">Учёт и история расходов</p>
+            <!-- форма для добавления или изменения расхода -->
+            <div class="card section-card">
+                <h5 class="mb-3">
+                    {{ txForm.id ? 'Редактирование транзакции' : 'Добавить расход' }}
+                </h5>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Дата</label>
+                        <input type="date" class="form-control" v-model="txForm.date">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Сумма (руб.)</label>
+                        <input type="number" min="0.01" step="0.01"
+                               class="form-control" v-model.number="txForm.amount">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Категория и статья</label>
+                        <select class="form-select" v-model.number="txForm.expenseItemId">
+                            <option :value="null" disabled>Выберите статью</option>
+                            <option v-for="i in activeItems" :key="i.id" :value="i.id">
+                                {{ i.categoryName }} — {{ i.name }}
+                            </option>
+                            <!-- при редактировании оставляем возможность увидеть старую неактивную статью -->
+                            <option v-if="editingInactiveItem" :value="editingInactiveItem.id">
+                                {{ editingInactiveItem.categoryName }} — {{ editingInactiveItem.name }} (неактивна)
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Комментарий</label>
+                        <input class="form-control" v-model="txForm.comment"
+                               placeholder="Описание расхода">
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-primary" @click="saveTransaction">
+                            {{ txForm.id ? 'Сохранить изменения' : 'Добавить транзакцию' }}
+                        </button>
+                        <button v-if="txForm.id" class="btn btn-light"
+                                @click="resetTransaction">Отмена</button>
+                    </div>
+                </div>
+            </div>
+            <!-- таблица со всеми расходами -->
+            <div class="card section-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">История операций</h5>
+                    <strong>{{ money(totalExpenses) }}</strong>
+                </div>
+                <div v-if="transactions.length === 0" class="empty">
+                    Транзакций пока нет
+                </div>
+                <div class="table-responsive" v-else>
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Категория</th>
+                            <th>Статья</th>
+                            <th>Сумма</th>
+                            <th>Комментарий</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="tx in transactions" :key="tx.id">
+                            <td>{{ formatDate(tx.date) }}</td>
+                            <td>{{ tx.categoryName }}</td>
+                            <td>{{ tx.expenseItemName }}</td>
+                            <td><strong>{{ money(tx.amount) }}</strong></td>
+                            <td>{{ tx.comment }}</td>
+                            <td>
+                                <button class="action-btn" @click="editTransaction(tx)">Изменить</button>
+                                <button class="action-btn delete"
+                                        @click="deleteTransaction(tx.id)">Удалить</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- отчет о расходах за выбранную дату -->
+            <div class="card section-card">
+                <h5 class="mb-3">Расходы за выбранный день</h5>
+
+                <div class="row align-items-center g-3">
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" v-model="selectedDate"
+                               @change="loadDailyReport">
+                    </div>
+                    <div class="col-md-9" v-if="dailyReport">
+                        <div class="p-3 rounded"
+                             :class="'report-' + dailyReport.stickerColor.toLowerCase()">
+                            <strong>Итого: {{ money(dailyReport.totalAmount) }}</strong>
+                            <div>{{ dailyReport.stickerDescription }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+<script>
+// берем нужные функции из Vue
+const { createApp, ref, computed, onMounted } = Vue;
+createApp({
+    setup() {
+        // определяем, какая страница сейчас открыта
+        const page = ref('home');
+        // здесь хранятся данные, полученные с сервера
+        const categories = ref([]);
+        const items = ref([]);
+        const transactions = ref([]);
+        const dailyReport = ref(null);
+        // переменные для отображения уведомлений
+        const message = ref('');
+        const messageType = ref('success');
+        // получаем сегодняшнюю дату в нужном формате
+        const today = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        };
+        // дата, для которой показывается отчет
+        const selectedDate = ref(today());
+        // данные формы для работы с категориями
+        const categoryForm = ref({
+            id: null,
+            name: '',
+            monthlyBudget: 0,
+            isActive: true
+        });
+        // данные формы для работы со статьями расходов
+        const itemForm = ref({
+            id: null,
+            name: '',
+            categoryId: null,
+            isActive: true
+        });
+        // данные формы для добавления и изменения транзакций
+        const txForm = ref({
+            id: null,
+            date: today(),
+            amount: null,
+            expenseItemId: null,
+            comment: ''
+        });
+        // оставляем только активные категории
+        const activeCategories = computed(() =>
+            categories.value.filter(c => c.isActive)
+        );
+        // оставляем только активные статьи расходов
+        const activeItems = computed(() =>
+            items.value.filter(i => i.isActive)
+        );
+        // проверяем, не стала ли статья неактивной во время редактирования
+        const editingInactiveItem = computed(() => {
+            if (!txForm.value.id) return null;
+            return items.value.find(i =>
+                i.id === txForm.value.expenseItemId && !i.isActive
+            ) || null;
+        });
+        // считаем общую сумму всех транзакций
+        const totalExpenses = computed(() =>
+            transactions.value.reduce((sum, tx) => sum + Number(tx.amount), 0)
+        );
+        // приводим сумму к денежному формату
+        const money = value =>
+            Number(value || 0).toLocaleString('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' ₽';
+        // преобразуем дату для отображения на странице
+        const formatDate = value =>
+            value ? new Date(value).toLocaleDateString('ru-RU') : '';
+        // показываем пользователю сообщение о результате действия
+        const notify = (text, type = 'success') => {
+            message.value = text;
+            messageType.value = type;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        // общая функция для отправки запросов к API
+        async function api(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...options.headers
+                }
+            });
+            // если сервер вернул ошибку, выводим ее текст
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(error || `Ошибка сервера: ${response.status}`);
+            }
+            // если сервер ничего не возвращает, просто завершаем запрос
+            if (response.status === 204) return null;
+            // получаем ответ сервера и преобразуем его из JSON
+            const text = await response.text();
+            return text ? JSON.parse(text) : null;
+        }
+        // получаем список категорий с сервера
+        const loadCategories = async () => {
+            categories.value = await api('/api/categories');
+        };
+        // загружаем статьи расходов
+        const loadItems = async () => {
+            items.value = await api('/api/expenseitems');
+        };
+        // получаем все транзакции
+        const loadTransactions = async () => {
+            transactions.value = await api('/api/transactions');
+        };
+        // загружаем отчет о расходах за выбранный день
+        const loadDailyReport = async () => {
+            try {
+                dailyReport.value = await api(
+                    `/api/transactions/by-date?date=${selectedDate.value}`
+                );
+            } catch (e) {
+                notify(e.message, 'error');
+            }
+        };
+        // обновляем все данные после изменений
+        const refreshAll = async () => {
+            await loadCategories();
+            await loadItems();
+            await loadTransactions();
+            await loadDailyReport();
+        };
+        // работа с категориями
+        // очищаем форму категории
+        const resetCategory = () => {
+            categoryForm.value = {
+                id: null, name: '', monthlyBudget: 0, isActive: true
+            };
+        };
+        // заполняем форму данными выбранной категории
+        const editCategory = c => {
+            categoryForm.value = { ...c };
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        // добавляем новую категорию или сохраняем изменения
+        const saveCategory = async () => {
+            try {
+                const f = categoryForm.value;
+                // проверяем, что название заполнено и бюджет не отрицательный
+                if (!f.name.trim()) throw new Error('Введите название категории.');
+                if (Number(f.monthlyBudget) < 0) throw new Error('Бюджет не может быть отрицательным.');
+                // подготавливаем данные для отправки на сервер
+                const data = {
+                    name: f.name.trim(),
+                    monthlyBudget: Number(f.monthlyBudget),
+                    isActive: f.isActive
+                };
+                // если есть id, значит редактируем существующую категорию
+                if (f.id) {
+                    await api(`/api/categories/${f.id}`, {
+                        method: 'PUT', body: JSON.stringify(data)
+                    });
+                    notify('Категория успешно обновлена.');
+                } else {
+                    // если id нет, создаем новую категорию
+                    await api('/api/categories', {
+                        method: 'POST', body: JSON.stringify(data)
+                    });
+                    notify('Категория успешно добавлена.');
+                }
+                // очищаем форму и обновляем список
+                resetCategory();
+                await loadCategories();
+            } catch (e) {
+                notify(e.message, 'error');
+            }
+        };
+        // удаляем категорию после подтверждения пользователя
+        const deleteCategory = async id => {
+            if (!confirm('Удалить эту категорию?')) return;
+
+            try {
+                await api(`/api/categories/${id}`, { method: 'DELETE' });
+                notify('Категория удалена.');
+                await refreshAll();
+            } catch (e) {
+                notify(e.message, 'error');
+            }
+        };
+        // работа со статьями расходов
+        // очищаем форму статьи
+        const resetItem = () => {
+            itemForm.value = {
+                id: null, name: '', categoryId: null, isActive: true
+            };
+        };
+        // загружаем выбранную статью в форму для изменения
+        const editItem = i => {
+            itemForm.value = { ...i };
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        // добавляем новую статью или сохраняем изменения
+        const saveItem = async () => {
+            try {
+                const f = itemForm.value;
+                // проверяем название и выбранную категорию
+                if (!f.name.trim()) throw new Error('Введите название статьи.');
+                if (!f.categoryId) throw new Error('Выберите категорию.');
+                // подготавливаем данные для отправки
+                const data = {
+                    name: f.name.trim(),
+                    categoryId: Number(f.categoryId),
+                    isActive: f.isActive
+                };
+                // если статья уже существует, отправляем PUT-запрос
+                if (f.id) {
+                    await api(`/api/expenseitems/${f.id}`, {
+                        method: 'PUT', body: JSON.stringify(data)
+                    });
+                    notify('Статья расходов обновлена.');
+                } else {
+                    // иначе создаем новую статью
+                    await api('/api/expenseitems', {
+                        method: 'POST', body: JSON.stringify(data)
+                    });
+                    notify('Статья расходов добавлена.');
+                }
+                // очищаем форму и обновляем список статей
+                resetItem();
+                await loadItems();
+            } catch (e) {
+                notify(e.message, 'error');
+            }
+        };
+        // удаляем статью расходов
+        const deleteItem = async id => {
+            if (!confirm('Удалить эту статью расходов?')) return;
+
+            try {
+                await api(`/api/expenseitems/${id}`, { method: 'DELETE' });
+                notify('Статья расходов удалена.');
+                await refreshAll();
+            } catch (e) {
+                notify(e.message, 'error');
+            }
+        };
+        // работа с транзакциями
+        // сбрасываем форму транзакции
+        const resetTransaction = () => {
+            txForm.value = {
+                id: null,
+                date: today(),
+                amount: null,
+                expenseItemId: null,
+                comment: ''
+            };
+        };
+        // заполняем форму данными выбранной транзакции
+        const editTransaction = tx => {
+            txForm.value = {
+                id: tx.id,
+                date: tx.date.substring(0, 10),
+                amount: Number(tx.amount),
+                expenseItemId: tx.expenseItemId,
+                comment: tx.comment || ''
+            };
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        // добавляем новую транзакцию или сохраняем изменения
+        const saveTransaction = async () => {
+            try {
+                const f = txForm.value;
+                // проверяем, что заполнены все обязательные поля
+                if (!f.date) throw new Error('Выберите дату.');
+                if (!f.amount || Number(f.amount) <= 0)
+                    throw new Error('Сумма должна быть больше нуля.');
+                if (!f.expenseItemId) throw new Error('Выберите статью расходов.');
+                // подготавливаем данные для отправки на сервер
+                const data = {
+                    date: f.date,
+                    amount: Number(f.amount),
+                    expenseItemId: Number(f.expenseItemId),
+                    comment: f.comment || ''
+                };
+                // если транзакция уже есть, изменяем ее
+                if (f.id) {
+                    await api(`/api/transactions/${f.id}`, {
+                        method: 'PUT', body: JSON.stringify(data)
+                    });
+                    notify('Транзакция обновлена.');
+                } else {
+                    // если id нет, добавляем новую транзакцию
+                    await api('/api/transactions', {
+                        method: 'POST', body: JSON.stringify(data)
+                    });
+                    notify('Транзакция добавлена.');
+                }
+                // очищаем форму и обновляем данные на странице
+                resetTransaction();
+                await loadTransactions();
+                await loadDailyReport();
+            } catch (e) {
+                notify(e.message, 'error');
+            }
+        };
+        // удаляем выбранную транзакцию
+        const deleteTransaction = async id => {
+            if (!confirm('Удалить эту транзакцию?')) return;
+
+            try {
+                await api(`/api/transactions/${id}`, { method: 'DELETE' });
+                notify('Транзакция удалена.');
+                await loadTransactions();
+                await loadDailyReport();
+            } catch (e) {
+                notify(e.message, 'error');
+            }
+        };
+        // при открытии сайта загружаем все данные из базы через API
+        onMounted(async () => {
+            try {
+                await refreshAll();
+            } catch (e) {
+                notify('Не удалось загрузить данные. Проверьте работу сервера: ' + e.message, 'error');
+            }
+        });
+        // передаем переменные и функции в интерфейс Vue
+        return {
+            page, categories, items, transactions, dailyReport,
+            message, messageType, selectedDate,
+            categoryForm, itemForm, txForm,
+            activeCategories, activeItems, editingInactiveItem,
+            totalExpenses, money, formatDate,
+            resetCategory, editCategory, saveCategory, deleteCategory,
+            resetItem, editItem, saveItem, deleteItem,
+            resetTransaction, editTransaction, saveTransaction,
+            deleteTransaction, loadDailyReport
+        };
+    }
+}).mount('#app'); // запускаем приложение на странице
+</script>
+
+</body>
+</html>
